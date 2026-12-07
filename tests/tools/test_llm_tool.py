@@ -38,7 +38,9 @@ def test_llm_registered_in_registry(fresh_llm_tool):
 
 
 def test_llm_in_core_tools_bundle():
-    from toolsets import _HERMES_CORE_TOOLS
+    # tools/toolsets.py is the module since upstream's move; the root `toolsets`
+    # shim raises ImportError under the strict compat finder.
+    from tools.toolsets import _HERMES_CORE_TOOLS
     assert "llm" in _HERMES_CORE_TOOLS, "llm must ship in the core bundle (every platform)"
 
 

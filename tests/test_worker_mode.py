@@ -15,15 +15,18 @@ from unittest.mock import patch
 
 import pytest
 
-from run_agent import AIAgent, DEFAULT_AGENT_IDENTITY
+from run_agent import AIAgent
+
+# Upstream moved the identity constant out of the run_agent facade.
+from agent.prompt_builder import DEFAULT_AGENT_IDENTITY
 
 
 def _make_agent(**kwargs):
     """AIAgent real con los patches mínimos del dialecto test_run_agent."""
     with (
-        patch("run_agent.get_tool_definitions", return_value=_make_tool_defs("terminal")),
-        patch("run_agent.check_toolset_requirements", return_value={}),
-        patch("run_agent.OpenAI"),
+        patch("tools.schemas.get_tool_definitions", return_value=_make_tool_defs("terminal")),
+        patch("tools.schemas.check_toolset_requirements", return_value={}),
+        patch("agent.process_bootstrap.OpenAI"),
     ):
         return AIAgent(
             api_key="test-k...7890",
@@ -79,9 +82,9 @@ class TestLoadWorkerMd:
 class TestWorkerIdentitySlot:
     def test_worker_mode_uses_worker_md_not_soul(self):
         with (
-            patch("run_agent.get_tool_definitions", return_value=_make_tool_defs("terminal")),
-            patch("run_agent.check_toolset_requirements", return_value={}),
-            patch("run_agent.OpenAI"),
+            patch("tools.schemas.get_tool_definitions", return_value=_make_tool_defs("terminal")),
+            patch("tools.schemas.check_toolset_requirements", return_value={}),
+            patch("agent.process_bootstrap.OpenAI"),
             patch("agent.prompt_builder.load_soul_md", return_value="SOS MARIA BRINK BLOOD LEGION"),
             patch("agent.prompt_builder.load_worker_md", return_value="Sos un agente de coding. Crudo."),
         ):
@@ -101,9 +104,9 @@ class TestWorkerIdentitySlot:
 
     def test_default_mode_still_uses_soul(self):
         with (
-            patch("run_agent.get_tool_definitions", return_value=_make_tool_defs("terminal")),
-            patch("run_agent.check_toolset_requirements", return_value={}),
-            patch("run_agent.OpenAI"),
+            patch("tools.schemas.get_tool_definitions", return_value=_make_tool_defs("terminal")),
+            patch("tools.schemas.check_toolset_requirements", return_value={}),
+            patch("agent.process_bootstrap.OpenAI"),
             patch("agent.prompt_builder.load_soul_md", return_value="SOS MARIA BRINK BLOOD LEGION"),
             patch("agent.prompt_builder.load_worker_md", return_value="Sos un agente de coding. Crudo."),
         ):
@@ -122,9 +125,9 @@ class TestWorkerIdentitySlot:
 
     def test_worker_mode_without_worker_md_falls_back(self):
         with (
-            patch("run_agent.get_tool_definitions", return_value=_make_tool_defs("terminal")),
-            patch("run_agent.check_toolset_requirements", return_value={}),
-            patch("run_agent.OpenAI"),
+            patch("tools.schemas.get_tool_definitions", return_value=_make_tool_defs("terminal")),
+            patch("tools.schemas.check_toolset_requirements", return_value={}),
+            patch("agent.process_bootstrap.OpenAI"),
             patch("agent.prompt_builder.load_soul_md", return_value="SOS MARIA BRINK BLOOD LEGION"),
             patch("run_agent.load_worker_md", return_value=None),
         ):
@@ -159,9 +162,9 @@ def test_worker_mode_default_false_in_config_defaults():
 def test_agent_attr_defaults_false_without_config():
     """agent_init sin agent.worker_mode en config → atributo False."""
     with (
-        patch("run_agent.get_tool_definitions", return_value=_make_tool_defs("terminal")),
-        patch("run_agent.check_toolset_requirements", return_value={}),
-        patch("run_agent.OpenAI"),
+        patch("tools.schemas.get_tool_definitions", return_value=_make_tool_defs("terminal")),
+        patch("tools.schemas.check_toolset_requirements", return_value={}),
+        patch("agent.process_bootstrap.OpenAI"),
     ):
         agent = AIAgent(
             api_key="test-k...7890",

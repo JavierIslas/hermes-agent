@@ -21,7 +21,7 @@ Design notes:
 
 import json
 import logging
-from typing import Any, Dict
+from typing import Any
 
 from tools.registry import registry
 
@@ -87,7 +87,7 @@ def _clamp_max_tokens(value: Any) -> int:
     return max(1, min(requested, MAX_OUTPUT_TOKENS))
 
 
-def llm_tool(prompt: str = "", system: str = "", max_tokens: int = None, **_ignored: Any) -> str:
+def llm_tool(prompt: str = "", system: str = "", max_tokens: int | None = None, **_ignored: Any) -> str:
     """Handle one auxiliary LLM call; ALWAYS returns a JSON string."""
     from agent.auxiliary_client import call_llm, extract_content_or_reasoning
 
@@ -106,11 +106,11 @@ def llm_tool(prompt: str = "", system: str = "", max_tokens: int = None, **_igno
         response = call_llm(
             task="llm_tool", messages=messages, max_tokens=effective_max,
         )
-    except Exception as exc:  # noqa: BLE001 - errors are tool output, not crashes
+    except Exception as exc:  # errors are tool output, not crashes
         logger.warning("llm tool call failed: %s", exc)
         return json.dumps({"success": False, "error": str(exc)}, ensure_ascii=False)
 
-    usage: Dict[str, int] = {}
+    usage: dict[str, int] = {}
     u = getattr(response, "usage", None)
     if u is not None:
         usage = {

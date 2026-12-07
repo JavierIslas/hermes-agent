@@ -13,7 +13,7 @@ from run_agent import AIAgent
 
 
 def _dressing_hook():
-    import hermes_cli.lifecycle as lifecycle
+    from hermes_cli import lifecycle
 
     real = lifecycle.invoke_hook
 
@@ -29,8 +29,8 @@ def test_two_turn_pairing_user_sees_dressed_model_replays_raw(tmp_path, monkeypa
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     db = SessionDB(db_path=tmp_path / "state.db")
     with (
-        patch("model_tools.get_tool_definitions", return_value=[]),
-        patch("model_tools.check_toolset_requirements", return_value={}),
+        patch("tools.schemas.get_tool_definitions", return_value=[]),
+        patch("tools.schemas.check_toolset_requirements", return_value={}),
         patch("agent.process_bootstrap.OpenAI"),
     ):
         agent = AIAgent(
